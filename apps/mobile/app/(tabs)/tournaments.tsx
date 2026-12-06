@@ -1,15 +1,20 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { tournaments } from "@/data/mock";
+import { tournaments as demoTournaments } from "@/data/mock";
+import { fetchCompetitions, type ApiCompetition } from "@/data/api";
 import { colors } from "@/theme/colors";
 
 export default function TournamentsScreen() {
+  const [apiCompetitions, setApiCompetitions] = useState<ApiCompetition[] | null>(null);
+  useEffect(() => { let active = true; fetchCompetitions().then((data) => { if (active && data) setApiCompetitions(data); }); return () => { active = false; }; }, []);
+  const items = apiCompetitions?.map((item) => ({ id: item.code, name: item.name, country: item.area, emblem: "⚽", teams: "Данные API" })) ?? demoTournaments;
   return <ScrollView style={styles.page} contentContainerStyle={styles.content}>
     <Text style={styles.eyebrow}>СЕЗОН 2026/27</Text><Text style={styles.title}>Турниры</Text>
     <Text style={styles.description}>Следи за таблицами, результатами и формой команд в главных лигах.</Text>
-    {tournaments.map((t, i) => <View key={t.id} style={styles.card}>
+    {items.map((t) => <View key={t.id} style={styles.card}>
       <View style={styles.emblem}><Text style={styles.flag}>{t.emblem}</Text></View>
-      <View style={styles.info}><Text style={styles.name}>{t.name}</Text><Text style={styles.country}>{t.country} · {t.teams} команд</Text></View>
+      <View style={styles.info}><Text style={styles.name}>{t.name}</Text><Text style={styles.country}>{t.country} · {t.teams === "Данные API" ? t.teams : `${t.teams} команд`}</Text></View>
       <Ionicons name="chevron-forward" color={colors.muted} size={19} />
     </View>)}
   </ScrollView>;
