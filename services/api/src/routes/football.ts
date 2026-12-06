@@ -2,14 +2,20 @@ import type { FastifyInstance } from "fastify";
 import type { FootballProvider } from "../providers/types.js";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const COMPETITIONS = new Set(["PL", "PD", "SA", "BL1", "FL1", "CL"]);
 
 export async function registerFootballRoutes(app: FastifyInstance, provider: FootballProvider) {
   app.get<{ Querystring: { dateFrom?: string; dateTo?: string; competition?: string } }>("/api/v1/matches", async (request, reply) => {
     const { dateFrom, dateTo, competition } = request.query;
-    if (competition && !COMPETITIONS.has(competition.toUpperCase())) {\n      return reply.code(400).send({ error: "Unsupported competition code" });\n    }\n    if ((dateFrom && !DATE.test(dateFrom)) || (dateTo && !DATE.test(dateTo))) {
+    if (competition && !COMPETITIONS.has(competition.toUpperCase())) {
+      return reply.code(400).send({ error: "Unsupported competition code" });
+    }
+    if ((dateFrom && !DATE.test(dateFrom)) || (dateTo && !DATE.test(dateTo))) {
       return reply.code(400).send({ error: "Dates must use YYYY-MM-DD format" });
     }
-    if (dateFrom && dateTo && dateFrom > dateTo) return reply.code(400).send({ error: "dateFrom must be before dateTo" });
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      return reply.code(400).send({ error: "dateFrom must be before dateTo" });
+    }
     return { data: await provider.getMatches({ dateFrom, dateTo, competition }), source: "football-data.org" };
   });
 
