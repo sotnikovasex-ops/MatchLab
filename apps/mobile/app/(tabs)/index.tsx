@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { matches } from "@/data/mock";
+import { matches as demoMatches, type Match } from "@/data/mock";
+import { fetchTodayMatches } from "@/data/api";
 import { colors } from "@/theme/colors";
 
 function MatchCard({ match }: { match: (typeof matches)[number] }) {
@@ -22,6 +24,9 @@ function MatchCard({ match }: { match: (typeof matches)[number] }) {
 }
 
 export default function MatchesScreen() {
+  const [matches, setMatches] = useState<Match[]>(demoMatches);
+  const [usingLiveData, setUsingLiveData] = useState(false);
+  useEffect(() => { let active = true; fetchTodayMatches().then((data) => { if (active && data) { setMatches(data); setUsingLiveData(true); } }); return () => { active = false; }; }, []);
   const liveMatches = matches.filter(m => m.status === "live");
   const otherMatches = matches.filter(m => m.status !== "live");
   return (
@@ -30,12 +35,12 @@ export default function MatchesScreen() {
         <View><Text style={styles.brand}>MATCH<Text style={styles.brandBlue}>LAB</Text></Text><Text style={styles.subtitle}>Футбол в цифрах</Text></View>
         <View style={styles.headerIcon}><Ionicons name="notifications-outline" size={21} color={colors.text} /></View>
       </View>
-      <View style={styles.dateBar}><Text style={styles.dateText}>ВОСКРЕСЕНЬЕ, 6 ДЕКАБРЯ</Text><Text style={styles.allDates}>Календарь <Ionicons name="calendar-outline" size={13} /></Text></View>
+      <View style={styles.dateBar}><Text style={styles.dateText}>{new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }).toUpperCase()}</Text><Text style={styles.allDates}>Календарь <Ionicons name="calendar-outline" size={13} /></Text></View>
       <View style={styles.sectionTitle}><Text style={styles.heading}>Сейчас в игре</Text><View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.livePillText}>LIVE</Text></View></View>
       {liveMatches.map(match => <MatchCard key={match.id} match={match} />)}
       <Text style={[styles.heading, { marginTop: 22, marginBottom: 12 }]}>Сегодня</Text>
       {otherMatches.map(match => <MatchCard key={match.id} match={match} />)}
-      <Text style={styles.disclaimer}>Демонстрационные данные · скоро подключим live-источники</Text>
+      <Text style={styles.disclaimer}>{usingLiveData ? "Данные: football-data.org" : "Демо-режим · добавь API URL и токен для реальных матчей"}</Text>
     </ScrollView>
   );
 }
