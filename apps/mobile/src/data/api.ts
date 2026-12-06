@@ -36,3 +36,18 @@ export async function fetchTodayMatches(): Promise<Match[] | null> {
     return null;
   }
 }
+
+export type ApiCompetition = { code: string; name: string; area: string; emblem: string | null };
+
+export async function fetchCompetitions(): Promise<ApiCompetition[] | null> {
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (!baseUrl) return null;
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/v1/competitions`);
+    if (!response.ok) return null;
+    const payload = await response.json() as { data?: ApiCompetition[] };
+    return Array.isArray(payload.data) ? payload.data : null;
+  } catch {
+    return null;
+  }
+}
