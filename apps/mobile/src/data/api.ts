@@ -21,17 +21,18 @@ export async function fetchTodayMatches(): Promise<Match[] | null> {
     if (!response.ok) return null;
     const payload = await response.json() as { data?: ProviderMatch[] };
     if (!Array.isArray(payload.data)) return null;
-    return payload.data.map((item) => ({
+    const mapped: Match[] = payload.data.map((item) => ({
       id: item.id,
       league: item.competition.name,
       time: item.status === "finished" ? "Завершён" : new Date(item.utcDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      status: item.status === "live" ? "live" : item.status === "finished" ? "finished" : "upcoming",
+      status: (item.status === "live" ? "live" : item.status === "finished" ? "finished" : "upcoming") as Match["status"],
       home: item.homeTeam.shortName || item.homeTeam.name,
       away: item.awayTeam.shortName || item.awayTeam.name,
       homeScore: item.score.home ?? undefined,
       awayScore: item.score.away ?? undefined,
       minute: item.minute ? `${item.minute}′` : "LIVE"
     }));
+    return mapped;
   } catch {
     return null;
   }
