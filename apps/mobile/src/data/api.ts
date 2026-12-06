@@ -1,0 +1,38 @@
+import type { Match } from "./mock";
+
+type ProviderMatch = {
+  id: string;
+  competition: { name: string };
+  utcDate: string;
+  status: "scheduled" | "live" | "finished" | "postponed" | "cancelled";
+  minute: number | null;
+  homeTeam: { name: string; shortName: string };
+  awayTeam: { name: string; shortName: string };
+  score: { home: number | null; away: number | null };
+};
+
+export async function fetchTodayMatches(): Promise<Match[] | null> {
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (!baseUrl) return null;
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/v1/matches`, {
+      headers: { Accept: "application/json" }
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as { data?: ProviderMatch[] };
+    if (!Array.isArray(payload.data)) return null;
+    return payload.data.map((item) => ({
+      id: item.id,
+      league: item.competition.name,
+      time: item.status === "finished" ? "Завершён" : new Date(item.utcDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      status: item.status === "live" ? "live" : item.status === "finished" ? "finished" : "upcoming",
+      home: item.homeTeam.shortName || item.homeTeam.name,
+      away: item.awayTeam.shortName || item.awayTeam.name,
+      homeScore: item.score.home ?? undefined,
+      awayScore: item.score.away ?? undefined,
+      minute: item.minute ? `${item.minute}′` : "LIVE"
+    }));
+  } catch {
+    return null;
+  }
+}
