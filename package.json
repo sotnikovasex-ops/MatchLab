@@ -1,0 +1,14 @@
+{
+  "name": "matchlab",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "dev:mobile": "pnpm --filter @matchlab/mobile start",
+    "dev:api": "pnpm --filter @matchlab/api dev",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
