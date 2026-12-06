@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "MatchLab",
+    "slug": "matchlab",
+    "scheme": "matchlab",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.matchlab.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F7FB"
+      }
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
