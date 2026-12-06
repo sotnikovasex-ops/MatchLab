@@ -5,7 +5,7 @@ import { matches as demoMatches, type Match } from "@/data/mock";
 import { fetchTodayMatches } from "@/data/api";
 import { colors } from "@/theme/colors";
 
-function MatchCard({ match }: { match: (typeof matches)[number] }) {
+function MatchCard({ match }: { match: Match }) {
   const live = match.status === "live";
   return (
     <View style={styles.matchCard}>
