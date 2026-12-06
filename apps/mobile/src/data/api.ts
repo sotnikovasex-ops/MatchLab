@@ -51,3 +51,29 @@ export async function fetchCompetitions(): Promise<ApiCompetition[] | null> {
     return null;
   }
 }
+
+export type ApiStandingRow = {
+  position: number;
+  team: { id: number; name: string; crest: string | null };
+  playedGames: number;
+  won: number;
+  draw: number;
+  lost: number;
+  points: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+};
+
+export async function fetchStandings(code: string): Promise<ApiStandingRow[] | null> {
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (!baseUrl) return null;
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/v1/competitions/${encodeURIComponent(code)}/standings`);
+    if (!response.ok) return null;
+    const payload = await response.json() as { data?: ApiStandingRow[] };
+    return Array.isArray(payload.data) ? payload.data : null;
+  } catch {
+    return null;
+  }
+}
