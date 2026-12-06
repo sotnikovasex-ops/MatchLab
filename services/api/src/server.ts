@@ -1,3 +1,4 @@
+import "dotenv/config";
 import Fastify from "fastify";
 import { FootballDataProvider } from "./providers/football-data.js";
 import { registerFootballRoutes } from "./routes/football.js";
